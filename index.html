@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invitación</title>
+
+<style>
+body {
+    margin: 0;
+    background: radial-gradient(circle, #1a0000, #000);
+    font-family: Arial;
+    color: white;
+}
+
+/* CONTENIDO */
+.container {
+    max-width: 400px;
+    margin: auto;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    z-index: 3;
+}
+
+.inv {
+    width: 100%;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.countdown {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.btn {
+    display: block;
+    background: #25D366;
+    padding: 14px;
+    border-radius: 30px;
+    color: white;
+    text-decoration: none;
+    margin-bottom: 15px;
+}
+
+.music-btn {
+    padding: 10px;
+    border-radius: 20px;
+    border: none;
+}
+
+/* FONDO */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+/* CONFETI */
+.confetti {
+    position: fixed;
+    width: 5px;
+    height: 5px;
+    z-index: 2;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    from { transform: translateY(-10vh); }
+    to { transform: translateY(110vh); }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+
+<img src="invitacion.png" class="inv">
+
+<div class="countdown" id="countdown"></div>
+
+<a class="btn" id="whatsapp">Confirmar asistencia 🎉</a>
+
+<button class="music-btn" id="playMusic">
+🎵 Activar música
+</button>
+
+</div>
+
+<!-- AUDIO LOCAL -->
+<audio id="music" loop preload="auto">
+<source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// 📲 WHATSAPP
+const numero = "573223460872";
+document.getElementById("whatsapp").href =
+`https://wa.me/${numero}?text=Confirmo%20mi%20asistencia%20🎉`;
+
+// ⏳ CONTADOR
+const fecha = new Date("2026-04-18 17:30:00").getTime();
+
+setInterval(()=>{
+ let ahora = new Date().getTime();
+ let d = fecha - ahora;
+
+ let dias = Math.floor(d/(1000*60*60*24));
+ let h = Math.floor((d%(1000*60*60*24))/(1000*60*60));
+ let m = Math.floor((d%(1000*60*60))/(1000*60));
+ let s = Math.floor((d%(1000*60))/1000);
+
+ document.getElementById("countdown").innerText =
+ `Faltan ${dias}d ${h}h ${m}m ${s}s`;
+},1000);
+
+// 🎊 CONFETI
+for(let i=0;i<60;i++){
+ let c=document.createElement("div");
+ c.className="confetti";
+ c.style.left=Math.random()*100+"vw";
+ c.style.animationDuration=(3+Math.random()*4)+"s";
+ c.style.backgroundColor=["red","yellow","white","pink","cyan"][Math.floor(Math.random()*5)];
+ document.body.appendChild(c);
+}
+
+// 🎆 FUEGOS
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+
+function firework(){
+ let x=Math.random()*canvas.width;
+ let y=Math.random()*canvas.height/2;
+ for(let i=0;i<50;i++){
+  particles.push({x,y,angle:Math.random()*2*Math.PI,speed:Math.random()*4+1,life:100});
+ }
+}
+
+function animate(){
+ ctx.fillStyle="rgba(0,0,0,0.2)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ particles.forEach((p,i)=>{
+  p.x+=Math.cos(p.angle)*p.speed;
+  p.y+=Math.sin(p.angle)*p.speed;
+  p.life--;
+
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,2,0,Math.PI*2);
+  ctx.fillStyle=["yellow","white","orange"][Math.floor(Math.random()*3)];
+  ctx.fill();
+
+  if(p.life<=0)particles.splice(i,1);
+ });
+
+ requestAnimationFrame(animate);
+}
+
+setInterval(firework,800);
+animate();
+
+// 🔊 MÚSICA (SOLUCIÓN DEFININITIVA)
+const music = document.getElementById("music");
+const btn = document.getElementById("playMusic");
+
+// botón
+btn.addEventListener("click", () => {
+    music.play().then(()=>{
+        btn.innerText = "🎵 Música activada";
+    }).catch(()=>{
+        btn.innerText = "🔊 Toca otra vez";
+    });
+});
+
+// primer toque en pantalla (clave)
+document.addEventListener("click", () => {
+    music.play().catch(()=>{});
+}, { once: true });
+
+document.addEventListener("touchstart", () => {
+    music.play().catch(()=>{});
+}, { once: true });
+</script>
+
+</body>
+</html>
